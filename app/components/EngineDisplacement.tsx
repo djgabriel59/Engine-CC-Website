@@ -1,65 +1,86 @@
+"use client";
+
 import { useState } from "react";
+import {
+  calcDisplacement,
+  formatNumber,
+  parseCount,
+  parsePositive,
+  type UnitSystem,
+} from "@/lib/convert";
+import CalculatorShell from "./ui/CalculatorShell";
+import Field from "./ui/Field";
+import UnitSelect, { LENGTH_UNIT } from "./ui/UnitSelect";
 
 export default function EngineDisplacement({ title }: { title: string }) {
+  const [system, setSystem] = useState<UnitSystem>("metric");
   const [bore, setBore] = useState("");
   const [stroke, setStroke] = useState("");
-  const [cc, setCc] = useState(0.0);
+  const [cylinders, setCylinders] = useState("1");
 
-  const calculateDisplacement = (e: any) => {
-    e.preventDefault();
-    if (!parseFloat(bore) || !parseFloat(stroke)) {
-      window.alert("You suck...");
-      setCc(0.0);
-      return;
-    }
-    const res: number =
-      ((parseFloat(bore) / 10) *
-        (parseFloat(bore) / 10) *
-        (parseFloat(stroke) / 10) *
-        Math.PI) /
-      4.0;
-    setCc(Math.round(res));
+  const boreValue = parsePositive(bore);
+  const strokeValue = parsePositive(stroke);
+  const cylinderCount = parseCount(cylinders);
+  const perCylinder =
+    boreValue && strokeValue
+      ? calcDisplacement(boreValue, strokeValue, system)
+      : null;
+  const total =
+    perCylinder && cylinderCount
+      ? {
+          cc: perCylinder.cc * cylinderCount,
+          cubicInches: perCylinder.cubicInches * cylinderCount,
+        }
+      : null;
+
+  const changeSystem = (next: UnitSystem) => {
+    setSystem(next);
+    setBore("");
+    setStroke("");
   };
 
   return (
-    <div>
-      <h1 className="text-2xl p-10 font-bold text-gray-900 dark:text-white">
-        {title}
-      </h1>
-      <form className="max-w-md mx-auto">
-        <div className="mb-5">
-          <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-            Bore(mm)
-          </label>
-          <input
-            type="text"
-            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-            onChange={(e) => setBore(e.target.value)}
-            required
-          />
-        </div>
-        <div className="mb-5">
-          <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-            Stroke(mm)
-          </label>
-          <input
-            type="text"
-            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-            onChange={(e) => setStroke(e.target.value)}
-            required
-          />
-        </div>
-        <button
-          type="submit"
-          className="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-          onClick={(e) => calculateDisplacement(e)}
-        >
-          Calculate
-        </button>
-        <div className="pt-5 text-gray-900 dark:text-white font-bold">
-          Result: {cc}cc
-        </div>
-      </form>
-    </div>
+    <CalculatorShell title={title}>
+      <UnitSelect value={system} onChange={changeSystem} />
+      <Field
+        label="Bore"
+        unit={LENGTH_UNIT[system]}
+        value={bore}
+        onChange={setBore}
+      />
+      <Field
+        label="Stroke"
+        unit={LENGTH_UNIT[system]}
+        value={stroke}
+        onChange={setStroke}
+      />
+      <Field
+        label="Cylinders"
+        value={cylinders}
+        onChange={setCylinders}
+        step="1"
+      />
+      <div
+        aria-live="polite"
+        className="pt-2 text-gray-900 dark:text-white font-bold"
+      >
+        {total && perCylinder ? (
+          <>
+            <div>Total: {formatNumber(total.cc, 0)} cc</div>
+            <div>{formatNumber(total.cubicInches, 1)} cu in</div>
+            {cylinderCount! > 1 && (
+              <div className="pt-2 text-sm font-normal text-gray-500 dark:text-gray-400">
+                {formatNumber(perCylinder.cc, 1)} cc per cylinder
+              </div>
+            )}
+          </>
+        ) : (
+          <span className="font-normal text-gray-500 dark:text-gray-400">
+            Enter bore, stroke and a whole number of cylinders to see the
+            displacement.
+          </span>
+        )}
+      </div>
+    </CalculatorShell>
   );
 }
