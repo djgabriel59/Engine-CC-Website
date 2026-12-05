@@ -1,27 +1,9 @@
-"use client";
-
-import { useState } from "react";
-import EngineDisplacement from "./components/EngineDisplacement";
-import EnginePower from "./components/EnginePower";
+import Calculators from "./components/Calculators";
 
 export default function Home() {
-  const [mode, setMode] = useState<string>("engine-cc");
   return (
-    <main className="flex flex-col items-center justify-between p-24">
-      <select
-        name="mode"
-        id="mode"
-        onChange={(e) => setMode(e.target.value)}
-        className="bg-black text-white"
-      >
-        <option value="engine-cc">Engine Displacement</option>
-        <option value="engine-power">Engine Power Converter</option>
-      </select>
-      {mode === "engine-cc" ? (
-        <EngineDisplacement title="Engine Displacement Calculator" />
-      ) : (
-        <EnginePower title="Engine Power Converter" />
-      )}
+    <main className="min-h-screen flex flex-col items-center px-4 py-8 sm:py-16">
+      <Calculators />
     </main>
   );
 }
