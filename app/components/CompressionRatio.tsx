@@ -31,6 +31,14 @@ export default function CompressionRatio({ title }: { title: string }) {
   const dishValue = parseNonNegative(dish);
   const domeValue = parseNonNegative(dome);
 
+  const requiredValid =
+    boreValue !== null && strokeValue !== null && chamberValue !== null;
+  const invalidOptional = [
+    gasketValue === null && "head gasket thickness",
+    deckValue === null && "deck height",
+    dishValue === null && "piston dish volume",
+    domeValue === null && "piston dome volume",
+  ].filter((name): name is string => Boolean(name));
   const inputsValid =
     boreValue !== null &&
     strokeValue !== null &&
@@ -125,6 +133,11 @@ export default function CompressionRatio({ title }: { title: string }) {
           <span className="font-normal text-red-600 dark:text-red-400">
             Clearance volume must be above zero. Check the dome volume and deck
             height, which reduce it.
+          </span>
+        ) : requiredValid ? (
+          <span className="font-normal text-red-600 dark:text-red-400">
+            Invalid value for {invalidOptional.join(", ")}. Enter a valid
+            number or leave it empty.
           </span>
         ) : (
           <span className="font-normal text-gray-500 dark:text-gray-400">

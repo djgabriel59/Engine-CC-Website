@@ -11,14 +11,10 @@ export default function EnginePower({ title }: { title: string }) {
   const [input, setInput] = useState("");
 
   const parsed = parsePositive(input);
+  const converted =
+    parsed === null ? null : hpToKwMode ? hpToKw(parsed) : kwToHp(parsed);
   const output =
-    parsed === null
-      ? ""
-      : String(
-          parseFloat(
-            (hpToKwMode ? hpToKw(parsed) : kwToHp(parsed)).toPrecision(4)
-          )
-        );
+    converted === null ? "" : String(parseFloat(converted.toPrecision(4)));
 
   return (
     <CalculatorShell title={title}>
@@ -37,7 +33,8 @@ export default function EnginePower({ title }: { title: string }) {
       <Button
         onClick={() => {
           setHpToKwMode((m) => !m);
-          setInput(output);
+          // Carry the full-precision result over, not the rounded display value.
+          if (converted !== null) setInput(String(parseFloat(converted.toPrecision(12))));
         }}
       >
         Swap

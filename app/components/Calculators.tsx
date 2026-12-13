@@ -19,17 +19,25 @@ export default function Calculators() {
   return (
     <div className="w-full max-w-lg">
       <Tabs tabs={[...TABS]} active={mode} onChange={setMode} />
-      <div role="tabpanel" id={`panel-${mode}`} aria-labelledby={`tab-${mode}`}>
-        {mode === "engine-cc" && (
-          <EngineDisplacement title="Engine Displacement Calculator" />
-        )}
-        {mode === "compression" && (
-          <CompressionRatio title="Compression Ratio Calculator" />
-        )}
-        {mode === "engine-power" && (
-          <EnginePower title="Engine Power Converter" />
-        )}
-      </div>
+      {TABS.map((tab) => (
+        <div
+          key={tab.id}
+          role="tabpanel"
+          id={`panel-${tab.id}`}
+          aria-labelledby={`tab-${tab.id}`}
+          hidden={mode !== tab.id}
+        >
+          {tab.id === "engine-cc" && (
+            <EngineDisplacement title="Engine Displacement Calculator" />
+          )}
+          {tab.id === "compression" && (
+            <CompressionRatio title="Compression Ratio Calculator" />
+          )}
+          {tab.id === "engine-power" && (
+            <EnginePower title="Engine Power Converter" />
+          )}
+        </div>
+      ))}
     </div>
   );
 }

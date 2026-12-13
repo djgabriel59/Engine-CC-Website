@@ -11,12 +11,34 @@ export default function Tabs<T extends string>({
   active,
   onChange,
 }: TabsProps<T>) {
+  const select = (index: number) => {
+    const tab = tabs[(index + tabs.length) % tabs.length];
+    onChange(tab.id);
+    document.getElementById(`tab-${tab.id}`)?.focus();
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent, index: number) => {
+    const target =
+      e.key === "ArrowRight"
+        ? index + 1
+        : e.key === "ArrowLeft"
+          ? index - 1
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? tabs.length - 1
+              : null;
+    if (target === null) return;
+    e.preventDefault();
+    select(target);
+  };
+
   return (
     <div
       role="tablist"
       className="flex border-b border-gray-200 dark:border-gray-700"
     >
-      {tabs.map((tab) => {
+      {tabs.map((tab, index) => {
         const selected = tab.id === active;
         return (
           <button
@@ -26,7 +48,9 @@ export default function Tabs<T extends string>({
             id={`tab-${tab.id}`}
             aria-selected={selected}
             aria-controls={`panel-${tab.id}`}
+            tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
+            onKeyDown={(e) => onKeyDown(e, index)}
             className={`px-4 py-2 text-sm font-medium -mb-px border-b-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
               selected
                 ? "border-blue-600 text-blue-600 dark:border-blue-500 dark:text-blue-500"

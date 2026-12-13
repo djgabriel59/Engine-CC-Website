@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Engine CC Calculator",
   description:
-    "Calculate engine displacement from bore and stroke, and convert between horsepower and kilowatts.",
+    "Calculate engine displacement from bore and stroke, work out compression ratio, and convert between horsepower and kilowatts.",
 };
 
 export default function RootLayout({
