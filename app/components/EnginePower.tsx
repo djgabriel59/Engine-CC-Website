@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatNumber, hpToKw, kwToHp, parsePositive } from "@/lib/convert";
+import { formatSignificant, hpToKw, kwToHp, parsePositive } from "@/lib/convert";
 import Button from "./ui/Button";
 import CalculatorShell from "./ui/CalculatorShell";
 import Field from "./ui/Field";
@@ -44,8 +44,8 @@ export default function EnginePower({ title }: { title: string }) {
       </Button>
       {parsed !== null && (
         <p className="pt-5 text-sm text-gray-500 dark:text-gray-400">
-          {formatNumber(parsed, 2)} {hpToKwMode ? "hp" : "kW"} ={" "}
-          {formatNumber(Number(output), 2)} {hpToKwMode ? "kW" : "hp"}
+          {formatSignificant(parsed)} {hpToKwMode ? "hp" : "kW"} ={" "}
+          {formatSignificant(Number(output))} {hpToKwMode ? "kW" : "hp"}
         </p>
       )}
     </CalculatorShell>

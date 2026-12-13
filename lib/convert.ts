@@ -81,3 +81,8 @@ export const kwToHp = (kw: number) => kw / KW_PER_HP;
 export function formatNumber(n: number, maxFractionDigits = 1): string {
   return n.toLocaleString("en-US", { maximumFractionDigits: maxFractionDigits });
 }
+
+/** Formats with up to `digits` significant digits, so small values don't collapse to 0. */
+export function formatSignificant(n: number, digits = 4): string {
+  return n.toLocaleString("en-US", { maximumSignificantDigits: digits });
+}

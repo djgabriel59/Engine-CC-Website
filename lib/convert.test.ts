@@ -3,6 +3,7 @@ import {
   calcCompressionRatio,
   calcDisplacement,
   formatNumber,
+  formatSignificant,
   hpToKw,
   kwToHp,
   parseCount,
@@ -185,5 +186,20 @@ describe("formatNumber", () => {
 
   it("defaults to one fractional digit", () => {
     expect(formatNumber(1998.24)).toBe("1,998.2");
+  });
+});
+
+describe("formatSignificant", () => {
+  it("keeps small values from collapsing to 0", () => {
+    expect(formatSignificant(0.001341)).toBe("0.001341");
+    expect(formatSignificant(74.57)).toBe("74.57");
+  });
+});
+
+describe("invalid input sentinel", () => {
+  it("is rejected by every parser, including optional ones", () => {
+    expect(parseNonNegative("NaN")).toBeNull();
+    expect(parseSigned("NaN")).toBeNull();
+    expect(parsePositive("NaN")).toBeNull();
   });
 });
